@@ -5,94 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Offerza.Bot: robô em desenvolvimento para pesquisar ofertas, usar links de afiliado de forma autorizada e divulgá-las no Telegram e, de forma assistida, no WhatsApp.">
-<link rel="icon" href="data:,">
-<title>Offerza.Bot — projeto em desenvolvimento</title>
+<meta name="description" content="Offerza: projeto independente, em desenvolvimento, que seleciona ofertas de lojas online e mostra a data em que o preço foi conferido. Divulgação no Telegram e, de forma assistida, no WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 80'%3E%3Crect width='64' height='80' rx='14' fill='%2314B8A6'/%3E%3Ccircle cx='32' cy='18' r='6' fill='%23F8FAFC'/%3E%3Cpath d='M20 42h24M20 54h16' stroke='%23F8FAFC' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Offerza — ofertas selecionadas, com a data do preço</title>
 <style>
   :root {
-    --bg: #ffffff; --fg: #1b1f24; --muted: #5b6672; --line: #dfe3e8;
-    --card: #f6f8fa; --warn-bg: #fff8e1; --warn-line: #f0d98a;
+    --bg: #ffffff; --fg: #0f172a; --muted: #475569; --line: #e2e8f0;
+    --card: #f8fafc; --warn-bg: #fff8e1; --warn-line: #f0d98a; --brand: #0d9488; --brand-fg: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1419; --fg: #e6e9ee; --muted: #9aa5b1; --line: #28313b;
-      --card: #171d24; --warn-bg: #2a2410; --warn-line: #6b5a1e;
+      --bg: #0f172a; --fg: #f8fafc; --muted: #94a3b8; --line: #1e293b;
+      --card: #111c33; --warn-bg: #2a2410; --warn-line: #6b5a1e; --brand: #14b8a6; --brand-fg: #0f172a;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 56px 0 24px; }
-  h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+  header { padding: 48px 0 16px; }
+  .logo { display: block; width: 220px; max-width: 70%; height: auto; margin-bottom: 20px; }
+  h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin: 0 0 8px; letter-spacing: -0.02em; line-height: 1.2; }
   h2 { font-size: 1.3rem; margin: 40px 0 12px; }
   p { margin: 0 0 12px; }
   .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; }
-  .status { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px;
-            padding: 12px 16px; margin: 24px 0; }
+  .status { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 12px 16px; margin: 24px 0; }
   .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
   .card h3 { margin: 0 0 6px; font-size: 1rem; }
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; font-weight: 600; text-decoration: none;
+         background: var(--brand); color: var(--brand-fg); }
+  .btn[aria-disabled="true"] { background: transparent; color: var(--muted); border: 1px dashed var(--line); cursor: not-allowed; }
+  .note { color: var(--muted); font-size: .92rem; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin-bottom: 8px; background: var(--card); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
   ol, ul { padding-left: 1.2rem; }
   li { margin-bottom: 6px; }
-  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 40px;
-           color: var(--muted); font-size: .9rem; }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 40px; color: var(--muted); font-size: .9rem; }
+  footer p { margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Offerza.Bot</h1>
-    <p class="lead">Um robô, em desenvolvimento, para encontrar boas ofertas e divulgá-las com transparência — usando somente integrações autorizadas.</p>
+    <svg class="logo" viewBox="0 0 360 96" role="img" aria-label="Offerza" xmlns="http://www.w3.org/2000/svg">
+      <title>Offerza</title>
+      <g transform="translate(8 8)">
+        <rect width="64" height="80" rx="14" fill="#14B8A6"/>
+        <circle cx="32" cy="18" r="6" fill="#F8FAFC"/>
+        <path d="M20 42h24M20 54h16" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="92" y="64" font-family="'Segoe UI',system-ui,Arial,sans-serif" font-size="52" font-weight="700" fill="currentColor">Offer<tspan fill="#14B8A6">za</tspan></text>
+    </svg>
+    <h1>Ofertas selecionadas, com a data do preço.</h1>
+    <p class="lead">O Offerza é um projeto independente, em desenvolvimento, que seleciona ofertas de lojas online, usa somente integrações autorizadas e divulga com transparência.</p>
   </header>
 
   <main>
     <div class="status" role="note">
-      <strong>Status: em desenvolvimento.</strong> O núcleo do robô já funciona em modo de simulação. Ainda não publica ofertas reais nem usa credenciais de nenhuma plataforma de venda. Esta página apresenta a proposta para avaliação.
+      <strong>Status: em desenvolvimento.</strong> O núcleo do projeto já funciona em modo de simulação e de ensaio. Ainda não divulga ofertas reais: isso só começa depois que as regras dos programas de afiliados forem confirmadas.
     </div>
 
-    <h2>Como o projeto funciona (planejado)</h2>
-    <p>O Offerza.Bot pesquisa ofertas em marketplaces, seleciona as mais relevantes, usa o link de afiliado do próprio operador e divulga em um canal do Telegram. Para o WhatsApp, prepara a mensagem e o operador envia manualmente.</p>
+    <h2 id="entrar">Entre nos canais</h2>
+    <p>Os canais abrem quando a divulgação começar. Você poderá entrar e sair quando quiser.</p>
+    <div class="cta">
+      <!-- Para ativar: troque o <span> por <a class="btn" href="https://t.me/…"> com o convite do canal (e o mesmo para o WhatsApp). -->
+      <span class="btn" aria-disabled="true">Telegram — em breve</span>
+      <span class="btn" aria-disabled="true">WhatsApp — em breve</span>
+    </div>
+    <p class="note">Um canal por vez, sem listas de transmissão e sem mensagens individuais.</p>
+
+    <h2>Como funciona</h2>
     <ol>
-      <li>Coleta ofertas por <strong>API oficial</strong>, com limite diário de chamadas.</li>
-      <li>Filtra por regras (desconto, preço, categorias permitidas) e evita repetir produtos.</li>
-      <li>Classifica e redige a mensagem com IA; <strong>preço, desconto e link vêm da API</strong> e são validados antes do envio.</li>
-      <li>Usa link de afiliado obtido por meios autorizados e indica na mensagem que se trata de link de afiliado.</li>
-      <li>Publica no Telegram (Bot API oficial) com limite diário e janela de horário.</li>
+      <li>Pesquisamos ofertas por <strong>API oficial</strong> (ou por cadastro manual conferido por uma pessoa), com limite diário de chamadas.</li>
+      <li>Filtramos por regras (desconto, preço, categorias permitidas) e evitamos repetir produtos.</li>
+      <li>Preço, desconto e link vêm da fonte e são validados antes do envio. <strong>Desconto só aparece quando há comprovação</strong>, por exemplo o histórico de preços do próprio Offerza.</li>
+      <li>Toda divulgação mostra a <strong>data em que o preço foi conferido</strong> e identifica o link de afiliado.</li>
+      <li>No Telegram a publicação é automática, com limites; no WhatsApp o envio é sempre assistido: uma pessoa envia.</li>
     </ol>
 
     <h2>Princípios</h2>
     <div class="grid">
       <div class="card"><h3>Somente integrações autorizadas</h3><p>Sem raspagem de páginas, sem uso de cookies ou senhas de contas, sem automação não oficial.</p></div>
       <div class="card"><h3>Transparência</h3><p>Mensagens identificam o link de afiliado e não afirmam preço, desconto ou selo sem dado que o comprove.</p></div>
-      <div class="card"><h3>Uso responsável da API</h3><p>Teto de chamadas, cache e intervalos para não sobrecarregar a plataforma.</p></div>
+      <div class="card"><h3>Uso responsável da API</h3><p>Teto de chamadas, cache e intervalos para não sobrecarregar as plataformas.</p></div>
       <div class="card"><h3>Controle humano</h3><p>WhatsApp somente assistido; o operador pode pausar tudo a qualquer momento.</p></div>
     </div>
 
-    <h2>Integrações previstas com o Mercado Livre</h2>
-    <ul>
-      <li><strong>API de desenvolvedores</strong> (OAuth, aplicativo registrado): consulta de produtos, anúncios e preços, respeitando limites e termos.</li>
-      <li><strong>Programa de Afiliados e Criadores</strong>: uso do link de afiliado do operador. A forma permitida de obter links de modo automatizado <em>ainda está em avaliação</em>; até lá o operador gera os links na Central de Afiliados.</li>
-    </ul>
+    <h2>Perguntas frequentes</h2>
+    <details><summary>O que é o Offerza?</summary><p>Um projeto independente de divulgação de ofertas. Não somos uma loja: você compra direto na loja, pelo link.</p></details>
+    <details><summary>O que é um link de afiliado?</summary><p>É um link que identifica de onde veio a compra. O Offerza pode receber uma comissão, sem custo extra para você. O preço que você paga é o da loja.</p></details>
+    <details><summary>Por que vocês mostram a data do preço?</summary><p>Preços de lojas online mudam ao longo do dia. A data mostra quando o valor foi conferido. Antes de pagar, confirme o valor final no carrinho.</p></details>
+    <details><summary>Como vocês sabem se o desconto é real?</summary><p>Só mostramos desconto quando há comprovação: o histórico de preços do próprio Offerza, o preço original informado pela loja ou o preço anterior informado pela equipe, e dizemos qual foi a referência. Sem comprovação, mostramos só o preço.</p></details>
+    <details><summary>O Offerza tem vínculo com as lojas?</summary><p>Não. É um projeto independente, sem vínculo, patrocínio ou endosso das lojas citadas.</p></details>
+    <details><summary>Vocês enviam mensagens individuais ou adicionam pessoas a grupos?</summary><p>Não. Só publicamos nos canais abertos; você entra por conta própria e pode sair quando quiser.</p></details>
+    <details><summary>Que dados vocês coletam de quem entra?</summary><p>Nenhum além do que o Telegram e o WhatsApp já mostram ao administrador do canal. Acompanhamos apenas números agregados, como a quantidade de inscritos.</p></details>
 
-    <h2>Pontos que gostaríamos de esclarecer</h2>
+    <h2>Integrações</h2>
     <ul>
-      <li>Existe API oficial para geração de links de afiliado e como solicitar acesso?</li>
-      <li>Quais regras valem para divulgação em canais do Telegram e grupos de WhatsApp com apoio de automação?</li>
-      <li>Quais recursos da API são liberados para aplicações que não são de vendedores (ofertas, mais vendidos, catálogo)?</li>
+      <li><strong>Programa de Afiliados da Shopee</strong>: Open API de afiliados, com coleta de ofertas e geração de link curto, respeitando limites e termos.</li>
+      <li><strong>Mercado Livre</strong>: API de desenvolvedores (OAuth) e Programa de Afiliados e Criadores. A forma permitida de obter links de modo automatizado <em>ainda está em avaliação</em>; até lá o operador gera os links na Central de Afiliados.</li>
     </ul>
 
     <h2>Próximos passos</h2>
     <ul>
-      <li>Validar o acesso à API com um aplicativo registrado.</li>
-      <li>Confirmar as regras do programa de afiliados.</li>
-      <li>Integrar a API do Mercado Livre e iniciar a divulgação de forma supervisionada.</li>
+      <li>Confirmar as regras dos programas de afiliados e a atribuição das comissões.</li>
+      <li>Acumular histórico de preços para comprovar descontos.</li>
+      <li>Abrir os canais e iniciar a divulgação de forma supervisionada.</li>
     </ul>
   </main>
 
   <footer>
-    Offerza.Bot é um projeto independente e não é afiliado, patrocinado nem endossado pelo Mercado Livre. Marcas citadas pertencem aos seus titulares e são mencionadas apenas para identificar as integrações.
+    <p>Offerza é um projeto independente e não é afiliado, patrocinado nem endossado pelo Mercado Livre, pela Shopee nem por outras lojas. Marcas citadas pertencem aos seus titulares e são mencionadas apenas para identificar as integrações.</p>
+    <p>Publicidade: quando uma divulgação trouxer um link de afiliado, o Offerza poderá receber comissão por compras feitas pelo link, sem custo extra para você.</p>
   </footer>
 </div>
 </body>
